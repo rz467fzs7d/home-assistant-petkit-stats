@@ -70,6 +70,8 @@ def test_invalid_or_negative_counts_fail_closed_and_private_fields_are_not_expor
     stats.secret = 'not-for-the-card'
     stats.password = 'private'
     pets[0].secret = 'private'
+    valid = module().summarize(stats, pets, date(2026, 11, 5))
+    assert valid['complete'] and 'secret' not in str(valid) and 'password' not in str(valid)
     for invalid in [-1, True, 'unknown', None, 1.5]:
         stats.times = invalid
         result = module().summarize(stats, pets, date(2026, 11, 5))
