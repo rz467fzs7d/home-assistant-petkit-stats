@@ -1,0 +1,7 @@
+{
+  "title": "Petkit Litter Statistics",
+  "config": {
+    "step": {"user": {"title": "Litter box statistics", "data": {"litter_box": "Litter box"}}},
+    "abort": {"no_litter_boxes": "Load a supported Petkit litter box first.", "already_configured": "Statistics for this litter box are already configured."}
+  }
+}
