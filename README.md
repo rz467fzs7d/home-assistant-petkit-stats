@@ -12,6 +12,12 @@ attributes expose `date`, `source_date`, `time_zone`, `total`, `unidentified`,
 diagnostics are exposed to dashboard cards. Requires Petkit's `device_stats`
 format, currently used by Pura X / Pura MAX / MAX 2 (T3/T4).
 
+When the existing coordinator also includes `device_records`, the
+`visit_records` attribute exposes a compact, allowlisted batch for native
+calendar automations: timestamp, pet identity, measured weight and duration.
+Unidentified visits are included. The batch is excluded from Recorder; no
+credentials, camera media, or raw diagnostic payloads are exposed.
+
 Counts use the source integration's timezone. All registered pets are included,
 including zero-count pets when the source's current-day statistics are complete.
 Nonpositive/unresolved IDs are unidentified. Counts must reconcile with the

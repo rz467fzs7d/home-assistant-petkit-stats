@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_track_point_in_time
-from .statistics import field, summarize
+from .statistics import field, summarize, visit_observations
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -17,6 +17,7 @@ class LitterStatistics(SensorEntity):
     _attr_name = 'Today visits'
     _attr_icon = 'mdi:counter'
     _attr_should_poll = False
+    _unrecorded_attributes = frozenset({'visit_records'})
 
     def __init__(self, entry, source):
         self.source = source
@@ -87,4 +88,5 @@ class LitterStatistics(SensorEntity):
 
     @property
     def extra_state_attributes(self):
-        return {**self._summary(), 'time_zone': str(self._zone())}
+        return {**self._summary(), 'time_zone': str(self._zone()),
+                'visit_records': visit_observations(field(self._device(), 'device_records'))}

@@ -1,5 +1,6 @@
 """Allowlisted, date-scoped summaries of existing Petkit statistics."""
 from collections.abc import Mapping
+from math import isfinite
 
 
 def field(value, key, default=None):
@@ -16,6 +17,35 @@ def pet_id(value):
         return str(number) if number > 0 else None
     except (ValueError, TypeError):
         return None
+
+
+def visit_observations(records):
+    """Expose only fields needed for HA's native visit archive."""
+    visits = {}
+
+    def number(value):
+        return value if isinstance(value, (int, float)) and not isinstance(value, bool) and isfinite(value) else None
+
+    def add(record):
+        ts = number(field(record, 'timestamp'))
+        if field(record, 'event_type') != 10 or ts is None or ts <= 0:
+            return
+        key = f'visit:{int(ts)}'
+        content = field(record, 'content')
+        weight = number(field(content, 'pet_weight'))
+        start, end = number(field(content, 'time_in')), number(field(content, 'time_out'))
+        visits[key] = {
+            'id': key, 'ts': ts, 'kind': 'visit', 'pet_id': str(field(record, 'pet_id') or ''),
+            'weight': weight / 1000 if weight is not None else None,
+            'duration': end - start if start is not None and end is not None and end >= start else None,
+            'source': 'petkit_record',
+        }
+
+    for record in records or ():
+        add(record)
+        for child in field(record, 'sub_content') or ():
+            add(child)
+    return sorted(visits.values(), key=lambda item: item['ts'])
 
 
 def summarize(stats, profiles, today):

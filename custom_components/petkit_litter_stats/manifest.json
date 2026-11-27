@@ -1,7 +1,7 @@
 {
   "domain": "petkit_litter_stats",
   "name": "Petkit Litter Statistics",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "codeowners": ["@rz467fzs7d"],
   "config_flow": true,
   "after_dependencies": ["petkit"],
